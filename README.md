@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="favicon.svg" alt="CorLink logo" width="96">
 
@@ -11,7 +11,7 @@
 [![Interface](https://img.shields.io/badge/Console-PWA_Hardware_Companion-5e52fc.svg)](https://sumitrawat2417.github.io/corlink-public/)
 [![License](https://img.shields.io/badge/License-Proprietary_&_Confidential-dc2626.svg)](LICENSE)
 
-**[Launch Live App](https://sumitrawat2417.github.io/corlink-public/)** Â· [Report a Bug](https://github.com/sumitrawat2417/corlink/issues) Â· [Request a Feature](https://github.com/sumitrawat2417/corlink/issues)
+**[Launch Live App](https://sumitrawat2417.github.io/corlink-public/)** · [Report a Bug](https://github.com/sumitrawat2417/corlink/issues) · [Request a Feature](https://github.com/sumitrawat2417/corlink/issues)
 
 </div>
 
@@ -40,15 +40,15 @@
 
 ```mermaid
 flowchart TD
-    subgraph WearableHardware["Cortex S3 AI Hardware Stack (Seeed XIAO ESP32-S3 Sense)"]
+    subgraph WearableHardware["Target Wearable (Cortex S3 AI Smartwatch)"]
         direction TB
-        MCU["ESP32-S3FN8 Dual-Core 240MHz + 8MB PSRAM"]
-        ST7789["1.3-inch ST7789 IPS LCD (240x240 SPI)"]
-        OV2640["OV2640 DVP Camera (VGA JPEG)"]
-        PDM["PDM Digital Microphone (8kHz/16kHz PCM)"]
-        MPU["MPU6050 6-Axis IMU (I2C 0x68)"]
-        HAPTIC["ERM Vibration Motor + 2.7kHz Piezo"]
-        NVS["AES-128 Encrypted Hardware NVS"]
+        MCU["ESP32-S3 Dual-Core BLE 5.0 MCU"]
+        ST7789["1.3-inch IPS Watchface Display"]
+        OV2640["Onboard Camera Sensor"]
+        PDM["Digital Microphone (8kHz/16kHz PCM)"]
+        MPU["6-Axis Motion & Attitude Sensor"]
+        HAPTIC["Haptic Motor & Piezo Alerts"]
+        NVS["On-Device Encrypted Storage"]
 
         MCU --- ST7789
         MCU --- OV2640
@@ -174,14 +174,14 @@ flowchart TD
 - **Secure Password Generator:** Generates 16-character high-entropy random passwords on demand.
 - **On-Wrist Relay, NVS Sync & BLE HID Typing:** Push individual credentials directly to the ST7789 display (`VL`), synchronize the entire catalog to the ESP32-S3 `cortex_vault` NVS partition (`VC`, `VA`, `VS`), update the master PIN (`VP`), and trigger BLE HID keyboard auto-typing directly from the watch.
 
-### 6. ST7789 Display & Watchface Customizer
-- **PWM Backlight Duty Control:** Continuous slider from 10% to 100% duty cycle (`PWM: 26/255` to `255/255`) with 4 presets (25% Dim, 50% Eco, 80% Normal, 100% Max).
-- **Screen Sleep Timeout:** Segmented hardware timer control (15s, 30s, 60s, Always-On) managing backlight shutdown on GPIO 7 to preserve the 350mAh LiPo cell.
+### 6. Display & Watchface Customizer
+- **Backlight Brightness Control:** Continuous slider from 10% to 100% brightness with 4 presets (25% Dim, 50% Eco, 80% Normal, 100% Max).
+- **Screen Sleep Timeout:** Segmented timer control (15s, 30s, 60s, Always-On) to balance readability and watch battery life.
 - **6 Dial Theme Profiles (`WP 10-15`):** Choose between Nebula Purple, Stealth Dark, Emerald Terminal, Cyber Amber, Crimson Core, and Arctic Ice with instant real-time synchronization on the 3D twin and live watchface preview frame.
-- **BLE Hardware Push:** Dedicated sequential GATT transmission pushing display brightness (`BR`), timeout (`TO`), and wallpaper index (`WP`) to the ST7789 controller.
+- **BLE Push:** Dedicated sequential GATT transmission pushing display brightness (`BR`), timeout (`TO`), and wallpaper index (`WP`) directly to the watch.
 
 ### 7. Bidirectional Find My Smartwatch & Find My Phone
-- **Find My Smartwatch (`FW` & IAS `0x1802`):** Concentric sonar radar UI with live RSSI proximity readout, dual-frequency Web Audio API chimes (1760 Hz to 880 Hz), 2.7 kHz piezo buzzer, ERM haptic vibration, 5 Hz backlight strobe, and 30-second auto-cutoff.
+- **Find My Smartwatch (`FW` & IAS `0x1802`):** Concentric sonar radar UI with live RSSI proximity readout, dual-frequency Web Audio API chimes (1760 Hz to 880 Hz), remote haptic/piezo/screen strobe triggers, and a 30-second auto-cutoff.
 - **Find My Phone (`FIND_PHONE` / `FIND_PHONE_STOP`):** Allows the watch to trigger an audible sonar alert and full-screen dismissible locator notification banner on the connected CorLink host device.
 
 ### 8. Health Reminders Suite (Hydration, Meals & Medication)
@@ -200,7 +200,7 @@ flowchart TD
 ### 11. Spatial Radar HUD & Proximity Scanner
 - **Precision SVG Vector Scope:** Viewport coordinate system (`viewBox="0 0 260 260"`) with 4 calibrated distance rings ($23\text{px}, 46\text{px}, 69\text{px}, 92\text{px}$) and continuous 360-degree rotating sweep beam.
 - **Log-Distance Path-Loss Model:** Computes target distance $d = 10^{(\text{TxPower} - \text{RSSI}) / (10 \times n)}$ with $\text{TxPower} = -59\text{ dBm}$ and indoor exponent $n = 2.2$.
-- **Inertial Bearing Lock:** Fuses MPU6050 yaw angle with host device orientation, providing live heading alignment and cardinal indicators (`N 0Â°`, `E 90Â°`, `S 180Â°`, `W 270Â°`).
+- **Inertial Bearing Lock:** Fuses MPU6050 yaw angle with host device orientation, providing live heading alignment and cardinal indicators (`N 0°`, `E 90°`, `S 180°`, `W 270°`).
 - **Multimode Views & Scalability:** Switch between Polar Radar HUD and Cartesian Room Map with instant scaling between 2m, 5m, and 10m ranges.
 - **Tactical Actions:** Immediate **Ping Audio & Haptic** alert dispatch and **Calibrate Zero** orientation reset.
 
@@ -211,34 +211,20 @@ flowchart TD
 
 ---
 
-## Hardware Specifications
+## Compatible Wearable Hardware (Surface Overview)
 
-| Component | Model / Specification | Purpose | Interface |
-| :--- | :--- | :--- | :--- |
-| **System on Chip** | Seeed Studio XIAO ESP32-S3 Sense | Dual-Core Xtensa LX7 @ 240 MHz, 8MB PSRAM, 8MB Flash | USB-C / BLE 5.0 |
-| **Display Panel** | 1.3-inch ST7789 IPS LCD (240x240) | Primary watchface, telemetry, and text rendering | 4-Wire SPI (40 MHz) |
-| **Camera Sensor** | Omnivision OV2640 DVP | Look & Ask visual intelligence input (VGA 640x480) | DVP Parallel Interface |
-| **Microphone** | Knowles PDM Digital Microphone | Voice assistant audio stream capture (16 kHz PCM) | PDM Interface |
-| **Motion Sensor** | TDK InvenSense MPU6050 | 6-axis gyroscope and accelerometer tracking | I2C (`0x68`) |
-| **Acoustic Buzzer** | Miniature Piezo Buzzer (2.7 kHz) | Find watch chime and alarm alerts | GPIO 4 (LEDC PWM) |
-| **Haptic Actuator** | ERM Micro Vibration Motor (3V) | Silent wrist alarms and notification haptics | GPIO 8 (NPN Driver) |
-| **Power Source** | 3.7V 350mAh Lithium Polymer Cell | Internal wearable battery pack | DW01 Protection Circuit |
+CorLink is built as the client-side companion console for the **Cortex S3 AI** smartwatch (based on the Seeed Studio XIAO ESP32-S3 Sense platform). At a high level, the wearable exposes its sensors and UI state to CorLink exclusively over low-power BLE 5.0:
 
-### Pin Assignments
+| Capability | Watch Component | Integration in CorLink |
+| :--- | :--- | :--- |
+| **Compute & Radio** | ESP32-S3 BLE 5.0 SoC | Direct browser-to-watch Web Bluetooth GATT link |
+| **Display Panel** | 1.3-inch Color IPS Watchface | Remote brightness, timeout, 6 themes, weather & companion sync |
+| **Camera Input** | Onboard Camera Sensor | Chunked JPEG capture for Look & Ask visual AI |
+| **Microphone Input** | Digital PDM Microphone | 16 kHz voice queries & 8 kHz long-form meeting streams |
+| **Motion Tracking** | 6-Axis Attitude Sensor (IMU) | Real-time 3D Digital Twin orientation & Spatial Radar bearing |
+| **Locator Alerts** | Piezo Buzzer & Haptic Motor | Remote acoustic & vibration Find My Watch alerts |
 
-Pin numbering corresponds to ESP32-S3 GPIO designations:
-
-| Peripheral | Peripheral Pin | ESP32-S3 GPIO | Function |
-| :--- | :--- | :--- | :--- |
-| **ST7789 LCD** | SCL / SCK | GPIO 21 | SPI Clock |
-| **ST7789 LCD** | SDA / MOSI | GPIO 47 | SPI Master Out |
-| **ST7789 LCD** | RES / RESET | GPIO 44 | Hardware Reset |
-| **ST7789 LCD** | DC | GPIO 43 | Data / Command Select |
-| **ST7789 LCD** | BLK / Backlight | GPIO 7 | PWM Backlight Dimming |
-| **MPU6050 IMU** | SDA | GPIO 5 | I2C Data Line |
-| **MPU6050 IMU** | SCL | GPIO 6 | I2C Clock Line |
-| **Piezo Buzzer** | Positive (+) | GPIO 4 | Tone Frequency Generation |
-| **Haptic Motor** | Gate / Base | GPIO 8 | Vibration Motor Control |
+*(When no physical smartwatch is paired, CorLink runs smoothly in offline Simulation mode for full UI exploration.)*
 
 ---
 
@@ -325,9 +311,9 @@ CorLink stores all operational parameters directly on the client. No `.env` cred
 | `corlink_llm_config` | `localStorage` | AI provider selection, model identifier, and private API key | Groq / `llama-3.3-70b-versatile` |
 | `corlink_qr_codes_v2` | `localStorage` | Saved dynamic QR cards synced with watch NVS | App, GitHub & Cortex S3 Cards |
 | `corlink_alarms_v2` | `localStorage` | Scheduled wrist alarms, active days, and vibration levels | 2 Default Alarms |
-| `corlink_health_reminders_v1` | `localStorage` | Hydration interval, 4 Meal slots, and up to 5 Medications | 60m Hydration Â· 4 Meals Â· 2 Meds |
+| `corlink_health_reminders_v1` | `localStorage` | Hydration interval, 4 Meal slots, and up to 5 Medications | 60m Hydration · 4 Meals · 2 Meds |
 | `corlink_smart_home_v1` | `localStorage` | Smart Home appliance states and last watch/app event | All Off |
-| `corlink_weather_v1` | `localStorage` | Cached temperature (`Â°C`), condition label, and WMO icon code | Auto-synced via Open-Meteo |
+| `corlink_weather_v1` | `localStorage` | Cached temperature (`°C`), condition label, and WMO icon code | Auto-synced via Open-Meteo |
 | `corlink_vault_pin` | `localStorage` | 4-digit master decryption PIN for credential storage | `7429` |
 | `corlink_vault_items_v2` | `localStorage` | Hardware Vault credential records synced with NVS | 1 Starter Dummy Entry |
 | `corlink_display_settings` | `localStorage` | ST7789 display brightness, sleep timeout, and active theme | `85% PWM / 30s / nebula` |
@@ -351,34 +337,34 @@ CorLink stores all operational parameters directly on the client. No `.env` cred
 
 ```text
 corlink/
-â”œâ”€â”€ docs/                            # Internal engineering specs & references (git-ignored)
-â”‚   â”œâ”€â”€ 01_PROJECT_OVERVIEW.md
-â”‚   â”œâ”€â”€ 02_FEATURES.md
-â”‚   â”œâ”€â”€ 03_USER_GUIDE.md
-â”‚   â”œâ”€â”€ 04_ARCHITECTURE_AND_PROTOCOL.md
-â”‚   â””â”€â”€ 05_DEVELOPER_AND_DEPLOYMENT_GUIDE.md
-â”œâ”€â”€ img/                             # Architecture diagram & application screenshots
-â”‚   â””â”€â”€ system-architecture.png      # High-res System Architecture & Data Flow diagram
-â”œâ”€â”€ public/                          # Static distribution assets
-â”‚   â”œâ”€â”€ favicon.svg                  # CorLink primary brand vector icon
-â”‚   â””â”€â”€ icons.svg                    # Peripheral sprite assets
-â”œâ”€â”€ scripts/                         # Automation and synchronization tooling
-â”‚   â”œâ”€â”€ create-codebase-zip.ps1      # Creates clean source-only codebase zip archive
-â”‚   â””â”€â”€ sync-repos.ps1               # Dual-repository verification, build, and push pipeline
-â”œâ”€â”€ src/                             # Application source code
-â”‚   â”œâ”€â”€ assets/                      # Bundled companion sprite assets (Pikachu, Pokeball)
-â”‚   â”œâ”€â”€ ble/
-â”‚   â”‚   â””â”€â”€ bleClient.js             # Web Bluetooth GATT client & sequential write queue
-â”‚   â”œâ”€â”€ utils/
-â”‚   â”‚   â””â”€â”€ aiClient.js              # PDM audio conditioning, Whisper STT, Llama & Vision API
-â”‚   â”œâ”€â”€ App.jsx                      # Main dashboard, Smart Home cutaway, state engines & modals
-â”‚   â”œâ”€â”€ index.css                    # Tailwind CSS v4 styling, keyframe animations, typography
-â”‚   â””â”€â”€ main.jsx                     # React 19 application entry point
-â”œâ”€â”€ dist/                            # Compiled production distribution (deployed to public repo)
-â”œâ”€â”€ index.html                       # HTML5 application shell and viewport metadata
-â”œâ”€â”€ package.json                     # Dependency definitions and lifecycle scripts (v1.1.0)
-â”œâ”€â”€ vite.config.js                   # Vite 8 bundling and React plugin configuration
-â””â”€â”€ README.md                        # Primary repository documentation
+├── docs/                            # Internal engineering specs & references (git-ignored)
+│   ├── 01_PROJECT_OVERVIEW.md
+│   ├── 02_FEATURES.md
+│   ├── 03_USER_GUIDE.md
+│   ├── 04_ARCHITECTURE_AND_PROTOCOL.md
+│   └── 05_DEVELOPER_AND_DEPLOYMENT_GUIDE.md
+├── img/                             # Architecture diagram & application screenshots
+│   └── system-architecture.png      # High-res System Architecture & Data Flow diagram
+├── public/                          # Static distribution assets
+│   ├── favicon.svg                  # CorLink primary brand vector icon
+│   └── icons.svg                    # Peripheral sprite assets
+├── scripts/                         # Automation and synchronization tooling
+│   ├── create-codebase-zip.ps1      # Creates clean source-only codebase zip archive
+│   └── sync-repos.ps1               # Dual-repository verification, build, and push pipeline
+├── src/                             # Application source code
+│   ├── assets/                      # Bundled companion sprite assets (Pikachu, Pokeball)
+│   ├── ble/
+│   │   └── bleClient.js             # Web Bluetooth GATT client & sequential write queue
+│   ├── utils/
+│   │   └── aiClient.js              # PDM audio conditioning, Whisper STT, Llama & Vision API
+│   ├── App.jsx                      # Main dashboard, Smart Home cutaway, state engines & modals
+│   ├── index.css                    # Tailwind CSS v4 styling, keyframe animations, typography
+│   └── main.jsx                     # React 19 application entry point
+├── dist/                            # Compiled production distribution (deployed to public repo)
+├── index.html                       # HTML5 application shell and viewport metadata
+├── package.json                     # Dependency definitions and lifecycle scripts (v1.1.0)
+├── vite.config.js                   # Vite 8 bundling and React plugin configuration
+└── README.md                        # Primary repository documentation
 ```
 
 ---
