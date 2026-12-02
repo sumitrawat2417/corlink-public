@@ -25,14 +25,6 @@
 
 **The approach:** CorLink operates entirely client-side in standard Chromium-based browsers without an intermediate backend server. Voice transcriptions, vision inference requests, encrypted password credentials, alarms, and QR cards are processed in memory and persisted directly to on-device browser storage (`localStorage`), giving users complete data ownership and offline resilience.
 
-<div align="center">
-
-<img src="img/dashboard-overview.png" alt="CorLink Wearable Hub Dashboard" width="320" />
-<br>
-<em>Wearable Hub Dashboard: live BLE telemetry, battery/FPS/PSRAM monitors, clock &amp; weather sync, and Quick Access tiles</em>
-
-</div>
-
 ---
 
 ## System Architecture
@@ -121,108 +113,93 @@ flowchart TD
 
 ## Features
 
-### 1. Multimodal AI Studio
-- **Voice Assistant Stream Relay:** Decouples 16 kHz 16-bit PCM chunked audio streamed from the watch microphone, applies client-side PDM DC-offset removal and adaptive peak gain normalization (`pcmToWavBlob`), transcribes via Whisper V3 Turbo (`en`, `temperature=0`), queries Llama-3.3-70B (with live Groq `/v1/models` fallback discovery), logs conversation history locally, and transmits formatted text responses back to the watch screen.
-- **Look & Ask Vision Pipeline:** Captures snapshots from the onboard watch camera, renders the JPEG stream on-screen with telemetry, dispatches visual reasoning prompts, and relays analytical reports back to the wrist.
-- **Long-Form Meeting AI Summarizer:** Enables unlimited recording duration through 8 kHz double-buffer threshold packet streaming (128 KB chunks) sent over BLE, combined in CorLink for Whisper transcription, structured executive summaries, action items, and watch display push.
-- **Local Conversation History:** Retains past question-and-answer exchanges, vision analyses, and meeting summaries locally with latency metrics (Whisper ms, Llama ms) and token counts, with full copy and purge controls.
+<!-- PAIR 1: Dashboard Overview (Left) + Spatial Radar HUD (Right) -->
+### 1. Wearable Hub Dashboard & Genuine BLE Management *(Left)*
+- **Live Hardware Hub:** Displays real-time watch battery, FPS, PSRAM metrics, automatic RTC clock sync (`12H`/`24H`), ambient weather badge (`WT`), Eco Mode toggle, and one-tap Quick Access tiles.
+- **Genuine BLE Peripheral Management & Serialized Queue:** Scans directly via Web Bluetooth GATT with zero mock peripherals, while a promise-chained `_enqueueGattWrite` queue in `bleClient.js` prevents concurrent `GATT operation already in progress` errors.
 
-| Multimodal AI Voice & Summarizer | Look & Ask Vision Pipeline |
+| Left: Wearable Hub Dashboard | Right: Spatial Radar HUD & Proximity |
 | :---: | :---: |
-| <img src="img/multimodal-ai-voice.png" alt="AI Voice Assistant" width="320" /> | <img src="img/multimodal-ai-vision.png" alt="Look & Ask Vision Pipeline" width="320" /> |
-| *16 kHz / 8 kHz PCM stream relay, Whisper STT, Llama reasoning & watch reply* | *Camera frame capture, visual inspection prompts & structured reports* |
+| <img src="img/dashboard-overview.png" alt="CorLink Wearable Hub Dashboard" width="260" /> | <img src="img/spatial-radar-hud.png" alt="Spatial Radar HUD" width="260" /> |
+| *Context above: live telemetry & Quick Access* | *Context below: SVG radar & RSSI proximity* |
 
-### 2. Interactive Smart Home, Watchface Companion & Weather Sync
-- **Architectural Cutaway Smart Home Model:** Interactive SVG cutaway house visualizer enabling live toggling of Living Light (`living_light`), Ceiling Fan (`ceiling_fan`), Bedroom Light (`bedroom_light`), and Smart AC (`smart_ac`) with bidirectional BLE sync (`SH` / `HOME`) and live popup notifications when toggled from the watch.
-- **Pikachu & Pokeball Watchface Companion:** Official sprite visualizer on the Device tab with contextual capture/release (`PK 1` / `PK 0`) synchronized directly to the watchface companion animation and linked with Battery Saver (`BS`).
-- **Live Weather & Temperature Sync:** Resolves local weather via Browser Geolocation / IP fallback and Open-Meteo API, displaying ambient conditions in the Wearable Hub card and automatically pushing `WT <tempC> <iconCode>` on connect, every minute, and on Sync Time.
+### 2. Spatial Radar HUD & Proximity Scanner *(Right)*
+- **Precision SVG Vector Scope & Room Map:** Renders a `260x260` radar scope with 4 calibrated rings, a continuous 360-degree sweep beam, Cartesian Room Map mode, and instant `2m` / `5m` / `10m` scaling.
+- **Log-Distance Path-Loss & Bearing Lock:** Estimates distance via $d = 10^{(\text{TxPower} - \text{RSSI}) / (10 \times n)}$ ($\text{TxPower} = -59\text{ dBm}$, $n = 2.2$) fused with 6-axis yaw and host compass heading (`N 0°`–`W 270°`), plus **Ping Audio & Haptic** and **Calibrate Zero** controls.
 
-<div align="center">
+---
 
-<img src="img/smart-home-companion.png" alt="Smart Home Automation & Pikachu Watchface Companion" width="320" />
-<br>
-<em>Interactive Smart Home cutaway controls (2/4 active appliances) &amp; Pikachu Pokeball watchface companion</em>
+<!-- PAIR 2: Multimodal AI Voice & Summarizer (Left) + Look & Ask Vision (Right) -->
+### 3. Multimodal AI Studio — Voice & Meeting Summarizer *(Left)*
+- **Voice Assistant Stream Relay:** Decouples 16 kHz 16-bit PCM chunked audio from the watch mic, applies client-side PDM DC-offset removal and adaptive peak gain normalization (`pcmToWavBlob`), transcribes via Whisper V3 Turbo (`en`, `temperature=0`), queries Llama-3.3-70B (with live Groq `/v1/models` fallback discovery), and returns concise plain-text answers to the watch.
+- **Long-Form Meeting AI Summarizer:** Enables unlimited recording length via 8 kHz double-buffer threshold packet streaming (128 KB chunks) over BLE, assembling full transcripts, executive summaries, and action items with local history and latency metrics.
 
-</div>
-
-### 3. 3D Watch Digital Twin & Quick QR Strip
-- **Real-Time Attitude Visualizer:** Maps live 6-axis gyroscope and accelerometer telemetry to an interactive 3D watch model with realistic chassis and strap geometry, alongside an integrated On-Wrist QR Codes strip right below the visualizer.
-- **Attitude Simulation & Manual Manipulation:** Switch between automatic sinusoidal floating simulation and manual 3D drag rotation with preset perspective shortcuts (Wrist View, Screen Flat, Camera Top, Side Crown).
-- **Physical Display Mirroring:** Dynamically reflects active watchface themes, crosshairs, visualizer animations, and screen brightness on the 3D twin.
-
-<div align="center">
-
-<img src="img/3d-digital-twin.png" alt="3D Watch Digital Twin & On-Wrist QR Codes" width="320" />
-<br>
-<em>Interactive 3D Digital Twin with live Pitch/Roll/Yaw attitude streaming &amp; synced On-Wrist QR card strip</em>
-
-</div>
-
-### 4. Display & Watchface Customizer
-- **Backlight Brightness Control:** Continuous slider from 10% to 100% brightness with 4 presets (25% Dim, 50% Eco, 80% Normal, 100% Max).
-- **Screen Sleep Timeout:** Segmented timer control (15s, 30s, 60s, Always-On) to balance readability and watch battery life.
-- **6 Dial Theme Profiles (`WP 10-15`):** Choose between Nebula Purple, Stealth Dark, Emerald Terminal, Cyber Amber, Crimson Core, and Arctic Ice with instant real-time synchronization on the 3D twin and live watchface preview frame.
-- **BLE Push:** Dedicated sequential GATT transmission pushing display brightness (`BR`), timeout (`TO`), and wallpaper index (`WP`) directly to the watch.
-
-<div align="center">
-
-<img src="img/st7789-display-customizer.png" alt="Display & Watchface Customizer" width="320" />
-<br>
-<em>Backlight brightness slider (10%-100%), sleep timeout controls &amp; 6 watchface dial themes</em>
-
-</div>
-
-### 5. Hardware Password Vault & 4-Digit Wrist PIN
-- **Hardware PIN Lock Screen:** Decrypts vault entries through an interactive numeric keypad (1-9, 0, Clear, Backspace) verifying against the master PIN (default `7429`) with auto-submit and shake feedback.
-- **Credential Management & Generator:** Full add, edit, delete, and copy workflow across categories with an on-demand 16-character high-entropy password generator.
-- **On-Wrist Relay, NVS Sync & BLE HID Typing:** Push individual credentials directly to the watch (`VL`), synchronize the entire catalog to watch NVS (`VC`, `VA`, `VS`), update the master PIN (`VP`), and trigger BLE HID keyboard auto-typing from the watch.
-
-<div align="center">
-
-<img src="img/hardware-password-vault.png" alt="Hardware Password Vault" width="320" />
-<br>
-<em>4-digit master PIN keypad, credential CRUD, password generator &amp; watch NVS synchronization</em>
-
-</div>
-
-### 6. Dynamic On-Wrist QR Code Manager
-- **QR Code Manager:** Create, edit, and delete URL, GitHub, Wi-Fi, and payment QR records categorized under Developer, Social, Payment, and Network.
-- **Vector SVG Generation:** Generates clean vector QR graphics in real time via `qrcode.react` with instant payload verification.
-- **Wrist Synchronization:** Transmits structured QR matrices into watch display memory and storage (`QR`, `QD`, `QC`, `QA`, `QS`) for instant wrist scanning.
-
-<div align="center">
-
-<img src="img/qr-code-manager.png" alt="Wrist QR Code Manager" width="320" />
-<br>
-<em>Vector SVG QR code creation and synchronization for UPI, Wi-Fi provisioning, and web links</em>
-
-</div>
-
-### 7. Wrist Alarms, Health Reminders & Clock Suite
-- **Wrist Alarms & RTC Sync:** Configures alarms with time selectors, 7-bit repeat day bitmasks, single-slot push (`AL`), and bulk queue synchronization (`AC`, `AA`, `AS`), paired with an instant 12H/24H format switcher.
-- **Health Reminders (`HW`, `HM`, `HD`):** Configure 8 hydration intervals (`Off`, `10s Test`, `30m`–`3h`), 4 daily meal slots, and up to 5 medication reminders synced sequentially (`HC`, `HS`) to the watch.
-
-<div align="center">
-
-<img src="img/wrist-alarms-suite.png" alt="Wrist Alarms & Chimes Suite" width="320" />
-<br>
-<em>Multi-day alarm scheduling, repeat day bitmasks, vibration styles &amp; real-time watch RTC sync</em>
-
-</div>
-
-### 8. Spatial Radar HUD & Bidirectional Find My Watch / Phone
-- **Spatial Radar Scope & Room Map:** Precision SVG radar scope (`viewBox="0 0 260 260"`) with 4 distance rings, continuous 360-degree sweep beam, log-distance RSSI path-loss distance calculation, fused IMU/host compass bearing (`N 0°`, `E 90°`, `S 180°`, `W 270°`), and 2m/5m/10m scaling.
-- **Bidirectional Find My Watch / Phone:** Trigger high-priority watch alerts (`FW` & IAS `0x1802`) alongside Web Audio API sonar pings, or answer watch-initiated `FIND_PHONE` alerts directly inside CorLink.
-
-| Spatial Radar HUD & Proximity | Bidirectional Find My Watch Locator |
+| Left: AI Voice & Meeting Summarizer | Right: Look & Ask Vision Pipeline |
 | :---: | :---: |
-| <img src="img/spatial-radar-hud.png" alt="Spatial Radar HUD" width="320" /> | <img src="img/find-my-smartwatch.png" alt="Find My Smartwatch" width="320" /> |
-| *SVG radar scope with RSSI path-loss distance &amp; IMU compass heading* | *IAS 0x1802 High Alert, concentric sonar UI &amp; Web Audio chimes* |
+| <img src="img/multimodal-ai-voice.png" alt="AI Voice Assistant & Summarizer" width="260" /> | <img src="img/multimodal-ai-vision.png" alt="Look & Ask Vision Pipeline" width="260" /> |
+| *Context above: 16kHz/8kHz PCM relay & LLM replies* | *Context below: camera snapshot & visual analysis* |
 
-### 9. Genuine BLE Peripheral Management & Serialized GATT Queue
-- **Authentic Device Discovery:** Scans directly via Web Bluetooth GATT with zero mock or hardcoded peripherals.
-- **Serialized GATT Write Queue:** Promise-chained `_enqueueGattWrite` queue in `bleClient.js` prevents concurrent `GATT operation already in progress` errors across multi-step telemetry, weather, time, and NVS sync bursts.
-- **Active Connection Pill:** Displays live hardware with GATT name, active status badge, live RSSI/battery telemetry, and immediate Ring/Disconnect controls.
+### 4. Look & Ask Vision Pipeline *(Right)*
+- **On-Demand Visual Inspection:** Captures VGA JPEG frames streamed over BLE from the watch camera, previews each frame with telemetry, and dispatches custom visual reasoning prompts (circuit inspection, whiteboard transcription, scene reading) with structured summaries relayed back to the wrist.
+
+---
+
+<!-- PAIR 3: Smart Home & Companion (Left) + 3D Digital Twin (Right) -->
+### 5. Interactive Smart Home, Watchface Companion & Weather *(Left)*
+- **Architectural Cutaway Smart Home Model:** Interactive SVG cutaway house visualizer controlling Living Light (`living_light`), Ceiling Fan (`ceiling_fan`), Bedroom Light (`bedroom_light`), and Smart AC (`smart_ac`) with bidirectional BLE sync (`SH` / `HOME`) and live popup alerts when toggled from the watch.
+- **Pikachu Companion & Weather Sync:** Official Pikachu & Pokeball sprite visualizer (`PK 1` / `PK 0`) linked with Battery Saver (`BS`), alongside automatic Open-Meteo weather telemetry (`WT <tempC> <iconCode>`).
+
+| Left: Smart Home & Watchface Companion | Right: 3D Watch Digital Twin & QR Strip |
+| :---: | :---: |
+| <img src="img/smart-home-companion.png" alt="Smart Home Automation & Pikachu Watchface Companion" width="260" /> | <img src="img/3d-digital-twin.png" alt="3D Watch Digital Twin & On-Wrist QR Codes" width="260" /> |
+| *Context above: cutaway home & Pikachu companion* | *Context below: 3D attitude twin & QR strip* |
+
+### 6. 3D Watch Digital Twin & Quick QR Strip *(Right)*
+- **Real-Time Attitude Visualizer:** Maps live 6-axis Pitch, Roll, and Yaw telemetry to an interactive 3D smartwatch model with manual 3D drag, camera presets (Wrist View, Screen Flat, Camera Top, Side Crown), active theme/brightness mirroring, and an integrated On-Wrist QR card carousel right below.
+
+---
+
+<!-- PAIR 4: Display Customizer (Left) + Find My Watch / Phone (Right) -->
+### 7. Display & Watchface Customizer *(Left)*
+- **Brightness, Timeout & 6 Dial Themes:** Adjust watch backlight (`10%–100%` with 4 presets), sleep timeouts (`15s`–`Always-On`), and 6 dial themes (`WP 10-15`: Nebula Purple, Stealth Dark, Emerald Terminal, Cyber Amber, Crimson Core, Arctic Ice) pushed sequentially over BLE GATT.
+
+| Left: Display & Watchface Customizer | Right: Bidirectional Find My Watch / Phone |
+| :---: | :---: |
+| <img src="img/st7789-display-customizer.png" alt="Display & Watchface Customizer" width="260" /> | <img src="img/find-my-smartwatch.png" alt="Find My Smartwatch" width="260" /> |
+| *Context above: brightness, timeouts & 6 dial themes* | *Context below: sonar locator & IAS 0x1802 alerts* |
+
+### 8. Bidirectional Find My Smartwatch & Find My Phone *(Right)*
+- **Find My Smartwatch (`FW` & IAS `0x1802`):** Concentric sonar UI with live RSSI proximity readout, Web Audio API chirps (`1760 Hz` to `880 Hz`), remote haptic/piezo/strobe triggers, and a 30-second auto-cutoff.
+- **Find My Phone (`FIND_PHONE` / `FIND_PHONE_STOP`):** Enables watch-triggered audible alerts and full-screen dismissible locator banners inside CorLink.
+
+---
+
+<!-- PAIR 5: Hardware Password Vault (Left) + Dynamic QR Code Manager (Right) -->
+### 9. Hardware Password Vault & 4-Digit Wrist PIN *(Left)*
+- **Encrypted Credential Suite:** Gated by a 4-digit master PIN keypad (`7429` default), supporting credential CRUD, a 16-character high-entropy password generator, instant single-slot wrist push (`VL`), bulk NVS sync (`VC`, `VA`, `VS`), PIN updates (`VP`), and watch BLE HID auto-typing.
+
+| Left: Hardware Password Vault | Right: Dynamic On-Wrist QR Code Manager |
+| :---: | :---: |
+| <img src="img/hardware-password-vault.png" alt="Hardware Password Vault" width="260" /> | <img src="img/qr-code-manager.png" alt="Wrist QR Code Manager" width="260" /> |
+| *Context above: PIN keypad, CRUD & NVS vault sync* | *Context below: SVG QR suite & on-wrist sync* |
+
+### 10. Dynamic On-Wrist QR Code Manager *(Right)*
+- **Vector SVG QR Suite:** Creates and categorizes URL, GitHub, Wi-Fi provisioning, and UPI payment QR cards via `qrcode.react`, syncing up to 10 structured slots (`QR`, `QD`, `QC`, `QA`, `QS`) directly to watch display memory.
+
+---
+
+<!-- PAIR 6: Wrist Alarms & Health Reminders (Left) + Profile & Diagnostics (Right) -->
+### 11. Wrist Alarms, Health Reminders & Clock Suite *(Left)*
+- **Alarms & RTC Sync:** Schedules alarms with time pickers, 7-bit repeat day bitmasks, single/bulk sync (`AL`, `AC`, `AA`, `AS`), and an instant `12H`/`24H` toggle.
+- **Health Reminders (`HW`, `HM`, `HD`):** Configures 8 hydration intervals (`Off`, `10s Test`, `30m`–`3h`), 4 daily meals, and up to 5 medication dosages synced sequentially (`HC`, `HS`) to the watch.
+
+| Left: Wrist Alarms & Chimes Suite | Right: User Profile, Storage & Diagnostics |
+| :---: | :---: |
+| <img src="img/wrist-alarms-suite.png" alt="Wrist Alarms & Chimes Suite" width="260" /> | <img src="img/profile-diagnostics.png" alt="User Profile & Diagnostics Console" width="260" /> |
+| *Context above: repeat bitmasks, RTC & health sync* | *Context below: BYOK AI settings & 6 storage counters* |
+
+### 12. User Profile, On-Device Storage & Diagnostics *(Right)*
+- **100% Client-Side Persistence:** Manages local user identity, `12H`/`24H` clock preferences, private Groq API keys (BYOK), live hardware system specifications (`v1.1.0`), and real-time storage counters across Voice Q&A, Vision, Meetings, QR Codes, Alarms, and Vault Keys.
 
 ---
 
@@ -335,14 +312,6 @@ CorLink stores all operational parameters directly on the client. No `.env` cred
 | `corlink_voice_history` | `localStorage` | Cached voice conversation exchanges and latency benchmarks | Sample Conversation Records |
 | `corlink_vision_history` | `localStorage` | Cached Look & Ask visual analysis records | Sample Vision Records |
 | `corlink_summary_history` | `localStorage` | Stored AI Summarizer transcriptions and executive briefs | Empty Array `[]` |
-
-<div align="center">
-
-<img src="img/profile-diagnostics.png" alt="User Profile & Diagnostics Console" width="320" />
-<br>
-<em>Profile management, 12H/24H clock toggle, API key settings (BYOK), 6 storage counters &amp; v1.1.0 diagnostics</em>
-
-</div>
 
 ---
 
